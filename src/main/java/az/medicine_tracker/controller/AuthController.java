@@ -1,6 +1,8 @@
 package az.medicine_tracker.controller;
 
+import az.medicine_tracker.model.dto.request.AccountVerificationRequestDto;
 import az.medicine_tracker.model.dto.request.RegistrationRequestDto;
+import az.medicine_tracker.model.dto.response.AuthenticationResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.service.AuthService;
 import jakarta.validation.Valid;
@@ -18,6 +20,11 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<SuccessResponse<Void>> register(@Valid @RequestBody RegistrationRequestDto registrationRequestDto) {
         return ResponseEntity.ok(authService.register(registrationRequestDto));
+    }
+
+    @PostMapping("/verify")
+    public ResponseEntity<SuccessResponse<AuthenticationResponseDto>> verify(@Valid @RequestBody AccountVerificationRequestDto accountVerificationRequestDto){
+        return ResponseEntity.ok(authService.verify(accountVerificationRequestDto));
     }
 
 }

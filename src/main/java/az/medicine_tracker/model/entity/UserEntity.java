@@ -3,6 +3,7 @@ package az.medicine_tracker.model.entity;
 import az.medicine_tracker.utils.enums.UserRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -15,6 +16,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -26,6 +31,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Getter
 @Setter
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "users")
 public class UserEntity {
     @Id
@@ -37,8 +43,10 @@ public class UserEntity {
     String email;
     @Column(name = "password", nullable = false)
     String password;
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     Instant createdAt;
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     Instant updatedAt;
     @Enumerated(EnumType.STRING)

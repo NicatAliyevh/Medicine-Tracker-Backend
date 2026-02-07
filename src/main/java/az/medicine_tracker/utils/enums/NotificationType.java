@@ -9,7 +9,8 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 public enum NotificationType {
-    VERIFICATION_CODE("verification-email", "Your Medicine-Tracker Application Verification Code");
+    VERIFICATION_CODE("verification-email", "Your Medicine-Tracker Application Verification Code"),
+    ACCOUNT_VERIFIED("account-verified-email", "Your Medicine-Tracker Application Verified Successfully");
 
     private final String template;
     private final String subject;
