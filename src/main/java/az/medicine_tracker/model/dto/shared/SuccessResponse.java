@@ -28,7 +28,7 @@ public class SuccessResponse<T> {
                 .build();
     }
 
-    public static <T> SuccessResponse<T> of(String message, T data) {
+    public static <T> SuccessResponse<T> of(T data, String message) {
         return SuccessResponse.<T>builder()
                 .message(message)
                 .data(data)

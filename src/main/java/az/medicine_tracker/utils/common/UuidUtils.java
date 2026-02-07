@@ -1,6 +1,5 @@
 package az.medicine_tracker.utils.common;
 
-
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
 import lombok.experimental.UtilityClass;
 import java.util.UUID;

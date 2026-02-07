@@ -1,5 +1,6 @@
 package az.medicine_tracker.handler;
 
+import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.model.dto.shared.ErrorResponse;
@@ -31,6 +32,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidUuidFormatException(InvalidUuidFormatException ex, HttpServletRequest request) {
         log.debug("Invalid uuid format: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(InvalidCredentialsException ex, HttpServletRequest request) {
+        log.debug("Invalid credentials exception: {}", ex.getMessage());
+        return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
