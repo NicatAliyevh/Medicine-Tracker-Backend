@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: medicine-tracker
+  liquibase:
+    change-log: classpath:db/changelog/master.yaml
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET_KEY}
+      access-token:
+        expiration: ${ACCESS_TOKEN_EXPIRATION}
+      refresh-token:
+        expiration: ${REFRESH_TOKEN_EXPIRATION}

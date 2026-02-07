@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: medicine_tracker
+    environment:
+      POSTGRES_USER: medicine_user
+      POSTGRES_PASSWORD: medicine_pass
+      POSTGRES_DB: medicine_tracker_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: medicine_tracker_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@medicine.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5056:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+volumes:
+  pgdata:
+  pgadmin_data:
