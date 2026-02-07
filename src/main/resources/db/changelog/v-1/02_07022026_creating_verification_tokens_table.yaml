@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 02_07022026_creating_verification_tokens_table
+      author: Nijat Alizada
+      changes:
+        - createTable:
+            tableName: verification_tokens
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: email
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: password
+                  type: varchar(70)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: expiry_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: token
+                  type: varchar(70)
+                  constraints:
+                    nullable: false

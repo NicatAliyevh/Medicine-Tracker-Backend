@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 03_07022026_modify_users_table
+      author: Nijat Alizada
+      changes:
+        - modifyDataType:
+            tableName: users
+            columnName: name
+            newDataType: VARCHAR(50)
+
+        - modifyDataType:
+            tableName: users
+            columnName: email
+            newDataType: VARCHAR(50)
+
+        - modifyDataType:
+            tableName: users
+            columnName: password
+            newDataType: VARCHAR(70)
+
