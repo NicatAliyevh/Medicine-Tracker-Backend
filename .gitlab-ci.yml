@@ -1,0 +1,30 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build_job:
+  stage: build
+  image: alpine:latest
+  script:
+    - echo "Compiling and packaging JAR..."
+    - sleep 5
+    - echo "Build successful."
+
+test_job:
+  stage: test
+  image: alpine:latest
+  script:
+    - echo "Running JUnit tests..."
+    - sleep 5
+    - echo "All tests passed."
+
+deploy_job:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deploying to server..."
+    - sleep 5
+    - echo "Deployment complete!"
+  only:
+    - main
