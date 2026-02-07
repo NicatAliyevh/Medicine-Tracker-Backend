@@ -1,0 +1,16 @@
+package az.medicine_tracker.utils.enums;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+public enum NotificationType {
+    VERIFICATION_CODE("verification-email", "Your Medicine-Tracker Application Verification Code");
+
+    private final String template;
+    private final String subject;
+}

@@ -3,6 +3,17 @@ spring:
     name: medicine-tracker
   liquibase:
     change-log: classpath:db/changelog/master.yaml
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${NO_REPLY_EMAIL_USERNAME}
+    password: ${NO_REPLY_EMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 application:
   security:
@@ -12,3 +23,5 @@ application:
         expiration: ${ACCESS_TOKEN_EXPIRATION}
       refresh-token:
         expiration: ${REFRESH_TOKEN_EXPIRATION}
+
+

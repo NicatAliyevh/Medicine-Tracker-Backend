@@ -3,12 +3,14 @@ package az.medicine_tracker.model.entity;
 import az.medicine_tracker.utils.enums.UserRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,6 +20,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
+@Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
@@ -26,7 +29,7 @@ import java.util.UUID;
 @Table(name = "users")
 public class UserEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     UUID id;
     @Column(name = "name", nullable = false)
     String name;
@@ -38,8 +41,10 @@ public class UserEntity {
     Instant createdAt;
     @Column(name = "updated_at", nullable = false)
     Instant updatedAt;
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
     @Column(name = "user_role", nullable = false)
-    UserRole userRole;
+    UserRole userRole = UserRole.PATIENT;
     @Column(name = "phone")
     String phone;
     @Column(name = "date_of_birth")
