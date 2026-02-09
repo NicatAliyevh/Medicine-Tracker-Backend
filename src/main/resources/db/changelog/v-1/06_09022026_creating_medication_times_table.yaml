@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 06_09022026_creating_medication_times_table
+      author: Nijat Alizada
+      changes:
+        - createTable:
+            tableName: medication_times
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: time
+                  type: TIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: schedule_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: medication_times
+            baseColumnNames: schedule_id
+            constraintName: fk_medicationtimes_schedule
+            referencedTableName: medication_schedule
+            referencedColumnNames: id
+            onDelete: CASCADE

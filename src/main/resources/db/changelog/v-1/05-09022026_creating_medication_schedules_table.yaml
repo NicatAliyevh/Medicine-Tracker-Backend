@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 05-09022026_creating_medicine_schedules_table
+      author: Nijat Alizada
+      changes:
+        - createTable:
+            tableName: medication_schedule
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: medicine_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: times_per_day
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: frequency
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dosage
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: instructions
+                  type: varchar(1000)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: patient_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: medicine_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: medication_schedule
+            baseColumnNames: patient_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_medication_schedule_patient
+
+        - addForeignKeyConstraint:
+            baseTableName: medication_schedule
+            baseColumnNames: medicine_id
+            referencedTableName: medicines
+            referencedColumnNames: id
+            constraintName: fk_medication_schedule_medicine
