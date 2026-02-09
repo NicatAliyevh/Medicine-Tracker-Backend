@@ -7,6 +7,7 @@ import static org.springframework.security.core.userdetails.User.withUsername;
 import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.model.dto.request.AccountVerificationRequestDto;
+import az.medicine_tracker.model.dto.request.LoginRequestDto;
 import az.medicine_tracker.model.dto.request.RegistrationRequestDto;
 import az.medicine_tracker.model.dto.response.AuthenticationResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
@@ -20,6 +21,8 @@ import az.medicine_tracker.utils.enums.NotificationType;
 import az.medicine_tracker.utils.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -34,6 +37,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public SuccessResponse<Void> register(RegistrationRequestDto registrationRequestDto) {
@@ -80,9 +84,6 @@ public class AuthServiceImpl implements AuthService {
         System.out.println("Raw code from DTO: " + accountVerificationRequestDto.getCode());
         System.out.println("Encoded token from DB: " + verificationTokenEntity.getToken());
 
-        boolean manualCheck = passwordEncoder.matches("THE_ACTUAL_RAW_CODE", verificationTokenEntity.getToken());
-        System.out.println("Manual test match: " + manualCheck);
-
         if(!passwordEncoder.matches(accountVerificationRequestDto.getCode(), verificationTokenEntity.getToken())) {
             throw new InvalidCredentialsException("Invalid verification code");
         }
@@ -104,6 +105,33 @@ public class AuthServiceImpl implements AuthService {
         ));
 
         return SuccessResponse.of(generateAuthResponse(user), "Account verified successfully. Welcome to Shopery!");
+    }
+
+    @Override
+    public SuccessResponse<AuthenticationResponseDto> login(LoginRequestDto loginRequestDto) {
+        UserEntity user = getUser(loginRequestDto.getEmail());
+
+        try{
+            authenticate(loginRequestDto);
+        } catch (Exception e) {
+            throw new InvalidCredentialsException("Invalid username or password");
+        }
+
+        return SuccessResponse.of(generateAuthResponse(user), "Login successful");
+    }
+
+    private UserEntity getUser(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password."));
+    }
+
+    private void authenticate(LoginRequestDto dto) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        dto.getEmail(),
+                        dto.getPassword()
+                )
+        );
     }
 
     private AuthenticationResponseDto generateAuthResponse(UserEntity user) {

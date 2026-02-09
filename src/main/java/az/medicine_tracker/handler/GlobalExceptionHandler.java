@@ -4,6 +4,7 @@ import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.model.dto.shared.ErrorResponse;
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,14 @@ public class GlobalExceptionHandler {
         log.debug("Invalid credentials exception: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, request);
     }
+
+    @ExceptionHandler(RequestNotPermitted.class)
+    public ResponseEntity<ErrorResponse> handleRequestNotPermitted(RequestNotPermitted ex, HttpServletRequest request) {
+        log.debug("Rate limit exceeded: {}", ex.getMessage());
+        String message = "Rate limit exceeded, please try again later.";
+        return buildErrorResponse(new RuntimeException(message, ex), HttpStatus.TOO_MANY_REQUESTS, request);
+    }
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest request) {
