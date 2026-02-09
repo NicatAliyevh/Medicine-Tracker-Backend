@@ -24,4 +24,11 @@ application:
       refresh-token:
         expiration: ${REFRESH_TOKEN_EXPIRATION}
 
+resilience4j:
+  ratelimiter:
+    instances:
+      auth-rate-limiter:
+        limitForPeriod: 5
+        limitRefreshPeriod: 120s
+        timeoutDuration: 100ms
 
