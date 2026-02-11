@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/medicines")
@@ -19,8 +21,8 @@ public class MedicineController {
     private final MedicineService medicineService;
 
     @PostMapping("/add")
-    public ResponseEntity<SuccessResponse<Void>> addMedicine(@Valid @RequestBody AddMedicineRequestDto addMedicineRequestDto) {
-        return ResponseEntity.ok(medicineService.addMedicine(addMedicineRequestDto));
+    public ResponseEntity<SuccessResponse<Void>> addMedicine(Principal principal, @Valid @RequestBody AddMedicineRequestDto addMedicineRequestDto) {
+        return ResponseEntity.ok(medicineService.addMedicine(principal.getName(), addMedicineRequestDto));
     }
 
     @GetMapping
