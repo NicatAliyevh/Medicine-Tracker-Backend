@@ -22,7 +22,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @SuperBuilder
 @DiscriminatorValue("ADD_MEDICINE")
-public class AddMedicineRequestEntity extends TaskEntity {
+public class MedicineAdditionRequestEntity extends TaskEntity {
     @Column(name = "medicine_name")
     String medicineName;
     @Column(name = "description")

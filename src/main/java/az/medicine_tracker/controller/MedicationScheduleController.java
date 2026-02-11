@@ -5,6 +5,7 @@ import az.medicine_tracker.service.MedicationScheduleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +15,7 @@ import java.security.Principal;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/schedule")
+@PreAuthorize("hasAuthority('PATIENT')")
 public class MedicationScheduleController {
     private final MedicationScheduleService medicationScheduleService;
 

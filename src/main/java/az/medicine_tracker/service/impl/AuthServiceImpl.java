@@ -19,6 +19,7 @@ import az.medicine_tracker.repository.VerificationTokenRepository;
 import az.medicine_tracker.service.AuthService;
 import az.medicine_tracker.utils.enums.NotificationType;
 import az.medicine_tracker.utils.security.JwtService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -40,6 +41,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
 
     @Override
+    @Transactional
     public SuccessResponse<Void> register(RegistrationRequestDto registrationRequestDto) {
         if(userRepository.findByEmail(registrationRequestDto.getEmail()).isPresent()) {
             throw new ResourceNotFoundException("Email is already in use");
@@ -71,6 +73,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public SuccessResponse<AuthenticationResponseDto> verify(AccountVerificationRequestDto accountVerificationRequestDto) {
         VerificationTokenEntity verificationTokenEntity = verificationTokenRepository.findByEmail(accountVerificationRequestDto.getEmail())
                 .orElseThrow( () -> new ResourceNotFoundException("No verification process found for the specified email"));
@@ -108,6 +111,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public SuccessResponse<AuthenticationResponseDto> login(LoginRequestDto loginRequestDto) {
         UserEntity user = getUser(loginRequestDto.getEmail());
 
