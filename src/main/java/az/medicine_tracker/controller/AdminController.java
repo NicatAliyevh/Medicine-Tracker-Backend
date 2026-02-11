@@ -11,7 +11,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.security.Principal;
 
 @RestController
@@ -26,5 +25,4 @@ public class AdminController {
     public ResponseEntity<SuccessResponse<Page<TaskResponseDto>>> getTasks(Principal principal, Pageable pageable) {
         return ResponseEntity.ok(adminService.getTasks(principal.getName(), pageable));
     }
-
 }

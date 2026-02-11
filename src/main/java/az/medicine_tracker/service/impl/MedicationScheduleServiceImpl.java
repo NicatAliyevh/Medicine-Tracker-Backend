@@ -39,7 +39,7 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
         return SuccessResponse.of("Medication schedule created successfully");
     }
 
-    private static MedicationScheduleEntity getMedicationScheduleEntity(MedicationScheduleRequestDto medicationScheduleRequestDto, MedicineEntity medicineEntity, UserEntity user) {
+    private MedicationScheduleEntity getMedicationScheduleEntity(MedicationScheduleRequestDto medicationScheduleRequestDto, MedicineEntity medicineEntity, UserEntity user) {
         MedicationScheduleEntity medicationScheduleEntity = new MedicationScheduleEntity();
         medicationScheduleEntity.setMedicine(medicineEntity);
         medicationScheduleEntity.setStartDate(medicationScheduleRequestDto.getStartDate());

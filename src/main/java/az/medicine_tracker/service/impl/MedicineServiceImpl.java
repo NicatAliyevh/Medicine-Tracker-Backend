@@ -1,17 +1,18 @@
 package az.medicine_tracker.service.impl;
 
-import az.medicine_tracker.model.dto.request.AddMedicineRequestDto;
+import az.medicine_tracker.model.dto.request.MedicineAdditionRequestDto;
 import az.medicine_tracker.model.dto.response.MedicineResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.model.entity.MedicineEntity;
 import az.medicine_tracker.model.entity.UserEntity;
-import az.medicine_tracker.model.entity.task.AddMedicineRequestEntity;
+import az.medicine_tracker.model.entity.task.MedicineAdditionRequestEntity;
 import az.medicine_tracker.repository.MedicineRepository;
 import az.medicine_tracker.repository.TaskRepository;
 import az.medicine_tracker.service.MedicineService;
 import az.medicine_tracker.utils.common.AdminAssignmentHelper;
 import az.medicine_tracker.utils.common.RepositoryUtils;
 import az.medicine_tracker.utils.enums.RequestStatus;
+import az.medicine_tracker.utils.enums.UserRole;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,18 +30,22 @@ public class MedicineServiceImpl implements MedicineService {
 
     @Override
     @Transactional
-    public SuccessResponse<Void> addMedicine(String email, AddMedicineRequestDto addMedicineRequestDto) {
+    public SuccessResponse<Void> addMedicine(String email, MedicineAdditionRequestDto medicineAdditionRequestDto) {
         UserEntity user = repositoryUtils.getUserByEmail(email);
+
+        if(user.getUserRole() == UserRole.ADMIN){
+            MedicineEntity medicineEntity = new MedicineEntity();
+            medicineEntity.setName(medicineAdditionRequestDto.getName());
+            medicineEntity.setDescription(medicineAdditionRequestDto.getDescription());
+            medicineRepository.save(medicineEntity);
+
+            return SuccessResponse.of("Medicine added successfully");
+        }
+
         UserEntity assignedAdmin = adminAssignmentHelper.assignRandomAdmin();
+        MedicineAdditionRequestEntity medicineAdditionRequestEntity = getMedicineRequestEntity(medicineAdditionRequestDto, assignedAdmin, user);
 
-        AddMedicineRequestEntity addMedicineRequestEntity = new AddMedicineRequestEntity();
-        addMedicineRequestEntity.setMedicineName(addMedicineRequestDto.getName());
-        addMedicineRequestEntity.setDescription(addMedicineRequestDto.getDescription());
-        addMedicineRequestEntity.setRequestStatus(RequestStatus.PENDING);
-        addMedicineRequestEntity.setAssignedAdmin(assignedAdmin);
-        addMedicineRequestEntity.setCreatedBy(user);
-
-        taskRepository.save(addMedicineRequestEntity);
+        taskRepository.save(medicineAdditionRequestEntity);
 
         return SuccessResponse.of("Your request has been submitted and assigned to an admin for review.");
     }
@@ -51,6 +56,17 @@ public class MedicineServiceImpl implements MedicineService {
         Page<MedicineEntity> medicines = medicineRepository.findAll(pageable);
 
         return SuccessResponse.of(medicines.map(this::toDto), "Medicines retrieved successfully");
+    }
+
+    private MedicineAdditionRequestEntity getMedicineRequestEntity(MedicineAdditionRequestDto medicineAdditionRequestDto, UserEntity assignedAdmin, UserEntity user) {
+        MedicineAdditionRequestEntity medicineAdditionRequestEntity = new MedicineAdditionRequestEntity();
+        medicineAdditionRequestEntity.setMedicineName(medicineAdditionRequestDto.getName());
+        medicineAdditionRequestEntity.setDescription(medicineAdditionRequestDto.getDescription());
+        medicineAdditionRequestEntity.setRequestStatus(RequestStatus.PENDING);
+        medicineAdditionRequestEntity.setAssignedAdmin(assignedAdmin);
+        medicineAdditionRequestEntity.setCreatedBy(user);
+
+        return medicineAdditionRequestEntity;
     }
 
     private MedicineResponseDto toDto(MedicineEntity medicineEntity) {
