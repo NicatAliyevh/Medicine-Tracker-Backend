@@ -26,6 +26,6 @@ databaseChangeLog:
             baseTableName: medication_times
             baseColumnNames: schedule_id
             constraintName: fk_medicationtimes_schedule
-            referencedTableName: medication_schedule
+            referencedTableName: medication_schedules
             referencedColumnNames: id
             onDelete: CASCADE

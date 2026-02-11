@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 08_11022026_modify_medication_schedules_table
+      author: Nijat Alizada
+      changes:
+        - dropColumn:
+            columnName: medicine_name
+            tableName: medication_schedules
+        - dropColumn:
+            columnName: times_per_day
+            tableName: medication_schedules
+        - dropColumn:
+            columnName: frequency
+            tableName: medication_schedules
+        - modifyDataType:
+            columnName: start_date
+            newDataType: DATE
+            tableName: medication_schedules
+        - modifyDataType:
+            columnName: end_date
+            newDataType: DATE
+            tableName: medication_schedules
+        - modifyDataType:
+            columnName: dosage
+            newDataType: double
+            tableName: medication_schedules

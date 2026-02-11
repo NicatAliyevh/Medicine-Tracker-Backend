@@ -24,7 +24,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "medication_times")
-public class MedicationTime {
+public class MedicationTimeEntity {
     @Id
     @GeneratedValue
     UUID id;
