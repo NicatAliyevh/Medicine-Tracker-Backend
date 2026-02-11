@@ -31,7 +31,6 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private TaskResponseDto toDto(TaskEntity task){
-        System.out.println("converting to dto task");
         return TaskResponseDto.builder()
                 .id(task.getId())
                 .taskCategory(task.getTaskCategory())

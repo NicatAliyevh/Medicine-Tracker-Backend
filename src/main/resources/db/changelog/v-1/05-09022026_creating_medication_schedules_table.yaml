@@ -4,7 +4,7 @@ databaseChangeLog:
       author: Nijat Alizada
       changes:
         - createTable:
-            tableName: medication_schedule
+            tableName: medication_schedules
             columns:
               - column:
                   name: id
@@ -59,14 +59,14 @@ databaseChangeLog:
                     nullable: false
 
         - addForeignKeyConstraint:
-            baseTableName: medication_schedule
+            baseTableName: medication_schedules
             baseColumnNames: patient_id
             referencedTableName: users
             referencedColumnNames: id
             constraintName: fk_medication_schedule_patient
 
         - addForeignKeyConstraint:
-            baseTableName: medication_schedule
+            baseTableName: medication_schedules
             baseColumnNames: medicine_id
             referencedTableName: medicines
             referencedColumnNames: id

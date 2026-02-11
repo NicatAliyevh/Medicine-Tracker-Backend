@@ -16,7 +16,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,16 +31,12 @@ public class MedicationScheduleEntity {
     @Id
     @GeneratedValue
     UUID id;
-    @Column(name = "medicine_name", nullable = false)
-    private String medicineName;
     @Column(name = "start_date",  nullable = false)
-    LocalDateTime startDate;
+    LocalDate startDate;
     @Column(name = "end_date", nullable = false)
-    LocalDateTime endDate;
-    @Column(name = "times_per_day", nullable = false)
-    Integer timesPerDay;
+    LocalDate endDate;
     @Column(name = "dosage", nullable = false)
-    private String dosage;
+    Long dosage;
     @Column(name = "instructions")
     String instructions;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -50,5 +46,5 @@ public class MedicationScheduleEntity {
     @JoinColumn(name = "medicine_id", nullable = false)
     MedicineEntity medicine;
     @OneToMany(mappedBy = "medicationSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    List<MedicationTime> medicationTimes;
+    List<MedicationTimeEntity> medicationTimeEntities;
 }

@@ -54,8 +54,8 @@ public class MedicineServiceImpl implements MedicineService {
     }
 
     private MedicineResponseDto toDto(MedicineEntity medicineEntity) {
-        System.out.println("converting to dto");
         return MedicineResponseDto.builder()
+                .id(medicineEntity.getId())
                 .name(medicineEntity.getName())
                 .description(medicineEntity.getDescription())
                 .build();
