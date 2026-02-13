@@ -13,15 +13,14 @@ import az.medicine_tracker.model.dto.response.AuthenticationResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.model.entity.UserEntity;
 import az.medicine_tracker.model.entity.VerificationTokenEntity;
-import az.medicine_tracker.model.event.NotificationEvent;
 import az.medicine_tracker.repository.UserRepository;
 import az.medicine_tracker.repository.VerificationTokenRepository;
 import az.medicine_tracker.service.AuthService;
+import az.medicine_tracker.utils.common.NotificationSender;
 import az.medicine_tracker.utils.enums.NotificationType;
 import az.medicine_tracker.utils.security.JwtService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,7 +35,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final VerificationTokenRepository verificationTokenRepository;
     private final PasswordEncoder passwordEncoder;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final NotificationSender notificationSender;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
@@ -59,15 +58,14 @@ public class AuthServiceImpl implements AuthService {
         verificationTokenEntity.setExpiryDate(LocalDateTime.now().plusMinutes(VERIFICATION_CODE_EXPIRY_MINUTES));
         verificationTokenRepository.save(verificationTokenEntity);
 
-        applicationEventPublisher.publishEvent(new NotificationEvent(
-                registrationRequestDto.getEmail(),
-                NotificationType.VERIFICATION_CODE,
-                Map.of(
-                        "userName", registrationRequestDto.getUsername(),
-                        "code", code,
-                        "isRegistration", Boolean.TRUE
-                )
-        ));
+
+        Map<String,Object> data = Map.of(
+                "userName", registrationRequestDto.getUsername(),
+                "code", code,
+                "isRegistration", Boolean.TRUE
+        );
+
+        notificationSender.send(registrationRequestDto.getEmail(), NotificationType.VERIFICATION_CODE, data);
 
         return SuccessResponse.of("Verification code has been sent to your email");
     }
@@ -99,13 +97,9 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
         verificationTokenRepository.delete(verificationTokenEntity);
 
-        applicationEventPublisher.publishEvent(new NotificationEvent(
-                verificationTokenEntity.getEmail(),
-                NotificationType.ACCOUNT_VERIFIED,
-                Map.of(
-                        "userName", verificationTokenEntity.getName()
-                )
-        ));
+        Map<String,Object> data = Map.of("userName", verificationTokenEntity.getName());
+
+        notificationSender.send(verificationTokenEntity.getEmail(), NotificationType.VERIFICATION_CODE, data);
 
         return SuccessResponse.of(generateAuthResponse(user), "Account verified successfully. Welcome to Shopery!");
     }
