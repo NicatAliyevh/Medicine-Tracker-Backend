@@ -11,4 +11,5 @@ public interface AdminService {
     SuccessResponse<Page<TaskResponseDto>> getTasks(String email, Pageable pageable);
     SuccessResponse<Page<UserResponseDto>> getUsers(Pageable pageable);
     SuccessResponse<Page<UserResponseDto>> getUsersByRole(UserRole userRole, Pageable pageable);
+    SuccessResponse<Void> approve(String email, String taskId);
 }

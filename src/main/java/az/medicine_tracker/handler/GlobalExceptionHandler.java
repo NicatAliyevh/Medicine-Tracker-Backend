@@ -1,5 +1,6 @@
 package az.medicine_tracker.handler;
 
+import az.medicine_tracker.handler.exception.IllegalRequestException;
 import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
@@ -51,6 +52,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest request) {
         log.debug("Illegal argument exception: {}", ex.getMessage());
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(IllegalRequestException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalRequestException(IllegalRequestException ex, HttpServletRequest request) {
+        log.debug("Illegal request exception: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
     }
 
