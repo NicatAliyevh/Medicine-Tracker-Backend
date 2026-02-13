@@ -1,5 +1,6 @@
 package az.medicine_tracker.service.impl;
 
+import az.medicine_tracker.mapper.UserMapper;
 import az.medicine_tracker.model.dto.request.UserProfileUpdateRequestDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
@@ -17,13 +18,14 @@ public class UserServiceImpl implements UserService {
 
     private final RepositoryUtils repositoryUtils;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
     public SuccessResponse<UserResponseDto> getMyProfile(String email) {
         UserEntity user = repositoryUtils.getUserByEmail(email);
 
-        return SuccessResponse.of(toDto(user), "User profile retrieved successfully");
+        return SuccessResponse.of(userMapper.toDto(user), "User profile retrieved successfully");
     }
 
     @Override
@@ -36,20 +38,7 @@ public class UserServiceImpl implements UserService {
         user.setDateOfBirth(userProfileUpdateRequestDto.getDateOfBirth());
         userRepository.save(user);
 
-        return SuccessResponse.of(toDto(user), "User profile updated successfully");
-    }
-
-    private UserResponseDto toDto(UserEntity userEntity) {
-        return UserResponseDto.builder()
-                .id(userEntity.getId())
-                .name(userEntity.getName())
-                .email(userEntity.getEmail())
-                .userRole(userEntity.getUserRole())
-                .phone(userEntity.getPhone())
-                .dateOfBirth(userEntity.getDateOfBirth())
-                .createdAt(userEntity.getCreatedAt())
-                .updatedAt(userEntity.getUpdatedAt())
-                .build();
+        return SuccessResponse.of(userMapper.toDto(user), "User profile updated successfully");
     }
 }
 
