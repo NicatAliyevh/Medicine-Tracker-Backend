@@ -4,12 +4,12 @@ import static az.medicine_tracker.utils.common.UuidUtils.parse;
 
 import az.medicine_tracker.handler.exception.IllegalRequestException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
+import az.medicine_tracker.mapper.TaskMapper;
 import az.medicine_tracker.mapper.UserMapper;
 import az.medicine_tracker.model.dto.request.TaskRejectRequestDto;
 import az.medicine_tracker.model.dto.response.MedicineAdditionRequestResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
-import az.medicine_tracker.model.dto.shared.TaskCreatorDto;
 import az.medicine_tracker.model.entity.MedicineEntity;
 import az.medicine_tracker.model.entity.UserEntity;
 import az.medicine_tracker.model.entity.task.MedicineAdditionRequestEntity;
@@ -40,6 +40,7 @@ public class AdminServiceImpl implements AdminService {
     private final UserMapper userMapper;
     private final MedicineRepository medicineRepository;
     private final NotificationSender notificationSender;
+    private final TaskMapper taskMapper;
 
     @Override
     @Transactional
@@ -47,7 +48,7 @@ public class AdminServiceImpl implements AdminService {
         UserEntity admin = repositoryUtils.getUserByEmailAndUserRole(email, UserRole.ADMIN);
         Page<TaskEntity> taskEntities = taskRepository.findAllByAssignedAdmin(admin, pageable);
 
-        return SuccessResponse.of(taskEntities.map(this::toDto), "Tasks retrieved successfully");
+        return SuccessResponse.of(taskEntities.map(taskMapper::toDto), "Tasks retrieved successfully");
     }
 
     @Override
@@ -129,29 +130,5 @@ public class AdminServiceImpl implements AdminService {
         }
 
         return medicineAdditionRequestEntity;
-    }
-
-
-    private MedicineAdditionRequestResponseDto toDto(TaskEntity taskEntity){
-
-        var creator = TaskCreatorDto.builder()
-                .id(taskEntity.getCreatedBy().getId())
-                .name(taskEntity.getCreatedBy().getName())
-                .email(taskEntity.getCreatedBy().getEmail())
-                .build();
-
-        if(taskEntity instanceof MedicineAdditionRequestEntity medicineAdditionRequestEntity) {
-            return MedicineAdditionRequestResponseDto.builder()
-                    .id(medicineAdditionRequestEntity.getId())
-                    .medicineName(medicineAdditionRequestEntity.getMedicineName())
-                    .description(medicineAdditionRequestEntity.getDescription())
-                    .taskCategory(medicineAdditionRequestEntity.getTaskCategory())
-                    .createdAt(medicineAdditionRequestEntity.getCreatedAt())
-                    .taskCreatorDto(creator)
-                    .requestStatus(medicineAdditionRequestEntity.getRequestStatus())
-                    .build();
-        }
-
-        throw new IllegalRequestException("Task is not a medicine addition request!");
     }
 }

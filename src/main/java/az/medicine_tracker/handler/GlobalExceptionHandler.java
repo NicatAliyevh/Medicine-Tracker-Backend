@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.util.HtmlUtils;
+import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
@@ -31,12 +32,6 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.NOT_FOUND, request);
     }
 
-    @ExceptionHandler(InvalidUuidFormatException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidUuidFormatException(InvalidUuidFormatException ex, HttpServletRequest request) {
-        log.debug("Invalid uuid format: {}", ex.getMessage());
-        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
-    }
-
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(InvalidCredentialsException ex, HttpServletRequest request) {
         log.debug("Invalid credentials exception: {}", ex.getMessage());
@@ -50,15 +45,15 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(new RuntimeException(message, ex), HttpStatus.TOO_MANY_REQUESTS, request);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest request) {
-        log.debug("Illegal argument exception: {}", ex.getMessage());
-        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
+        log.debug("Access denied exception: {}", ex.getMessage());
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN, request);
     }
 
-    @ExceptionHandler(IllegalRequestException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalRequestException(IllegalRequestException ex, HttpServletRequest request) {
-        log.debug("Illegal request exception: {}", ex.getMessage());
+    @ExceptionHandler({InvalidUuidFormatException.class, IllegalArgumentException.class, IllegalRequestException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidUuidFormatException(InvalidUuidFormatException ex, HttpServletRequest request) {
+        log.debug("Invalid request: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
     }
 

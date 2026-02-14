@@ -9,7 +9,7 @@ import java.util.UUID;
 @Data
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TaskCreatorDto {
+public class UserBriefDto {
     UUID id;
     String name;
     String email;
