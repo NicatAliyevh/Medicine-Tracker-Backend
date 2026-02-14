@@ -1,7 +1,13 @@
 package az.medicine_tracker.service.impl;
 
+import static az.medicine_tracker.utils.common.UuidUtils.parse;
+
+import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.model.dto.request.MedicationScheduleRequestDto;
+import az.medicine_tracker.model.dto.response.MedicationScheduleResponseDto;
+import az.medicine_tracker.model.dto.response.MedicineResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
+import az.medicine_tracker.model.dto.shared.UserBriefDto;
 import az.medicine_tracker.model.entity.MedicationScheduleEntity;
 import az.medicine_tracker.model.entity.MedicationTimeEntity;
 import az.medicine_tracker.model.entity.MedicineEntity;
@@ -12,6 +18,8 @@ import az.medicine_tracker.service.MedicationScheduleService;
 import az.medicine_tracker.utils.common.RepositoryUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -22,6 +30,15 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
     private final RepositoryUtils repositoryUtils;
     private final MedicineRepository medicineRepository;
     private final MedicationScheduleRepository medicationScheduleRepository;
+
+    @Override
+    @Transactional
+    public SuccessResponse<Page<MedicationScheduleResponseDto>> getMedicationSchedules(String email, Pageable pageable) {
+        UserEntity user = repositoryUtils.getUserByEmail(email);
+        Page<MedicationScheduleEntity> medicationScheduleEntities = medicationScheduleRepository.findAllByPatient(user, pageable);
+
+        return SuccessResponse.of(medicationScheduleEntities.map(this::toDto), "Medication schedules retrieved successfully");
+    }
 
     @Override
     @Transactional
@@ -50,6 +67,48 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
         medicationScheduleRepository.save(medicationScheduleEntity);
 
         return SuccessResponse.of("Medication schedule created successfully");
+    }
+
+    @Override
+    @Transactional
+    public SuccessResponse<Void> deleteMedicationSchedule(String email, String scheduleId) {
+        UserEntity user =  repositoryUtils.getUserByEmail(email);
+        MedicationScheduleEntity medicationScheduleEntity = medicationScheduleRepository.findByIdAndPatient(parse(scheduleId), user).orElseThrow(
+                () -> new ResourceNotFoundException("Schedule not found")
+        );
+
+        medicationScheduleRepository.delete(medicationScheduleEntity);
+
+        return SuccessResponse.of("Medication schedule deleted successfully");
+    }
+
+    private MedicationScheduleResponseDto toDto(MedicationScheduleEntity medicationScheduleEntity) {
+        return MedicationScheduleResponseDto.builder()
+                .id(medicationScheduleEntity.getId())
+                .startDate(medicationScheduleEntity.getStartDate())
+                .endDate(medicationScheduleEntity.getEndDate())
+                .dosage(medicationScheduleEntity.getDosage())
+                .instructions(medicationScheduleEntity.getInstructions())
+                .patient(toUserBriefDto(medicationScheduleEntity))
+                .medicine(toMedicineResponseDto(medicationScheduleEntity))
+                .medicationTimes(medicationScheduleEntity.getMedicationTimeEntities().stream().map(MedicationTimeEntity::getTime).toList())
+                .build();
+    }
+
+    private UserBriefDto toUserBriefDto(MedicationScheduleEntity medicationScheduleEntity) {
+        return UserBriefDto.builder()
+                .id(medicationScheduleEntity.getPatient().getId())
+                .name(medicationScheduleEntity.getPatient().getName())
+                .email(medicationScheduleEntity.getPatient().getEmail())
+                .build();
+    }
+
+    private MedicineResponseDto toMedicineResponseDto(MedicationScheduleEntity medicationScheduleEntity) {
+        return MedicineResponseDto.builder()
+                .id(medicationScheduleEntity.getMedicine().getId())
+                .name(medicationScheduleEntity.getMedicine().getName())
+                .description(medicationScheduleEntity.getMedicine().getDescription())
+                .build();
     }
 
     private MedicationScheduleEntity getMedicationScheduleEntity(MedicationScheduleRequestDto medicationScheduleRequestDto, MedicineEntity medicineEntity, UserEntity user) {

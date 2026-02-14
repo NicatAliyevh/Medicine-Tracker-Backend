@@ -1,6 +1,6 @@
 package az.medicine_tracker.model.dto.response;
 
-import az.medicine_tracker.model.dto.shared.TaskCreatorDto;
+import az.medicine_tracker.model.dto.shared.UserBriefDto;
 import az.medicine_tracker.utils.enums.RequestStatus;
 import az.medicine_tracker.utils.enums.TaskCategory;
 import lombok.AccessLevel;
@@ -18,7 +18,7 @@ public class MedicineAdditionRequestResponseDto {
     String medicineName;
     String description;
     TaskCategory taskCategory;
-    TaskCreatorDto taskCreatorDto;
+    UserBriefDto taskCreator;
     Instant createdAt;
     RequestStatus requestStatus;
 }
