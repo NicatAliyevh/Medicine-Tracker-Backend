@@ -3,6 +3,7 @@ package az.medicine_tracker.service.impl;
 import az.medicine_tracker.model.dto.request.MedicationScheduleRequestDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.model.entity.MedicationScheduleEntity;
+import az.medicine_tracker.model.entity.MedicationTimeEntity;
 import az.medicine_tracker.model.entity.MedicineEntity;
 import az.medicine_tracker.model.entity.UserEntity;
 import az.medicine_tracker.repository.MedicationScheduleRepository;
@@ -12,6 +13,7 @@ import az.medicine_tracker.utils.common.RepositoryUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -34,6 +36,17 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
         }
 
         MedicationScheduleEntity medicationScheduleEntity = getMedicationScheduleEntity(medicationScheduleRequestDto, medicineEntity, user);
+
+        List<MedicationTimeEntity> medicationTimeEntities = medicationScheduleRequestDto.getMedicationTimes().stream().map(
+                time -> {
+                    MedicationTimeEntity medicationTimeEntity = new MedicationTimeEntity();
+                    medicationTimeEntity.setTime(time);
+                    medicationTimeEntity.setMedicationSchedule(medicationScheduleEntity);
+                    return medicationTimeEntity;
+                }
+        ).toList();
+
+        medicationScheduleEntity.setMedicationTimeEntities(medicationTimeEntities);
         medicationScheduleRepository.save(medicationScheduleEntity);
 
         return SuccessResponse.of("Medication schedule created successfully");
