@@ -1,6 +1,7 @@
 package az.medicine_tracker.controller;
 
-import az.medicine_tracker.model.dto.response.TaskResponseDto;
+import az.medicine_tracker.model.dto.request.TaskRejectRequestDto;
+import az.medicine_tracker.model.dto.response.MedicineAdditionRequestResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.service.AdminService;
@@ -26,13 +27,18 @@ public class AdminController {
     private final AdminService adminService;
 
     @GetMapping("/tasks")
-    public ResponseEntity<SuccessResponse<Page<TaskResponseDto>>> getTasks(Principal principal, Pageable pageable) {
+    public ResponseEntity<SuccessResponse<Page<MedicineAdditionRequestResponseDto>>> getTasks(Principal principal, Pageable pageable) {
         return ResponseEntity.ok(adminService.getTasks(principal.getName(), pageable));
     }
 
-    @PostMapping("/approve/{taskId}")
+    @PostMapping("/tasks/approve/{taskId}")
     public ResponseEntity<SuccessResponse<Void>> approve(Principal principal, @PathVariable String taskId) {
         return ResponseEntity.ok(adminService.approve(principal.getName(), taskId));
+    }
+
+    @PostMapping("/tasks/reject/{taskId}")
+    public ResponseEntity<SuccessResponse<Void>> reject(Principal principal, @PathVariable String taskId, TaskRejectRequestDto taskRejectRequestDto) {
+        return ResponseEntity.ok(adminService.reject(principal.getName(), taskId, taskRejectRequestDto));
     }
 
     @GetMapping("/users")

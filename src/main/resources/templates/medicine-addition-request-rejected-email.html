@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Medicine Addition Request Rejected</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px;">
+<table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td align="center">
+            <table width="600" style="background-color: #ffffff; padding: 30px; border-radius: 8px;">
+                <tr>
+                    <td>
+                        <h2 style="color: #e74c3c;">
+                            ❌ Hello, <span th:text="${userName}">User</span>!
+                        </h2>
+
+                        <p>
+                            Your request to add the medicine
+                            <strong th:text="${medicineName}">Medicine Name</strong>
+                            has been <strong style="color: #e74c3c;">rejected</strong>.
+                        </p>
+
+                        <p>
+                            Unfortunately, we were unable to approve this request at this time.
+                        </p>
+
+                        <p th:if="${rejectionReason != null}">
+                            <strong>Reason:</strong>
+                            <span th:text="${rejectionReason}">Reason for rejection</span>
+                        </p>
+
+                        <p>
+                            Please review the details and submit a new request if necessary.
+                        </p>
+
+                        <p style="margin-top: 30px;">
+                            Thank you for using <strong>Medicine Tracker</strong> 💊
+                        </p>
+
+                        <hr style="margin: 30px 0;"/>
+
+                        <p style="font-size: 12px; color: #777;">
+                            If you believe this was a mistake, please contact the system administrator.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
