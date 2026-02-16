@@ -2,6 +2,7 @@ package az.medicine_tracker.controller;
 
 import az.medicine_tracker.model.dto.request.TaskRejectRequestDto;
 import az.medicine_tracker.model.dto.response.MedicineAdditionRequestResponseDto;
+import az.medicine_tracker.model.dto.response.MedicineResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.service.AdminService;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,5 +56,15 @@ public class AdminController {
     @GetMapping("/caregivers")
     public ResponseEntity<SuccessResponse<Page<UserResponseDto>>> getCaregivers(Pageable pageable) {
         return ResponseEntity.ok(adminService.getUsersByRole(UserRole.CAREGIVER, pageable));
+    }
+
+    @GetMapping("/medicines")
+    public ResponseEntity<SuccessResponse<Page<MedicineResponseDto>>> getMedicines(Pageable pageable) {
+        return ResponseEntity.ok(adminService.getMedicines(pageable));
+    }
+
+    @DeleteMapping("/medicines/{medicineId}")
+    public ResponseEntity<SuccessResponse<Void>> deleteMedicine(@PathVariable String medicineId) {
+        return ResponseEntity.ok(adminService.deleteMedicine(medicineId));
     }
 }
