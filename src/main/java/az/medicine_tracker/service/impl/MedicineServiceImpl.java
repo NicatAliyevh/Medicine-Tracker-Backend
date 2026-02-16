@@ -1,5 +1,6 @@
 package az.medicine_tracker.service.impl;
 
+import az.medicine_tracker.mapper.MedicineMapper;
 import az.medicine_tracker.model.dto.request.MedicineAdditionRequestDto;
 import az.medicine_tracker.model.dto.response.MedicineResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
@@ -27,6 +28,7 @@ public class MedicineServiceImpl implements MedicineService {
     private final TaskRepository taskRepository;
     private final AdminAssignmentHelper adminAssignmentHelper;
     private final RepositoryUtils repositoryUtils;
+    private final MedicineMapper medicineMapper;
 
     @Override
     @Transactional
@@ -55,7 +57,7 @@ public class MedicineServiceImpl implements MedicineService {
     public SuccessResponse<Page<MedicineResponseDto>> getMedicines(Pageable pageable) {
         Page<MedicineEntity> medicines = medicineRepository.findAll(pageable);
 
-        return SuccessResponse.of(medicines.map(this::toDto), "Medicines retrieved successfully");
+        return SuccessResponse.of(medicines.map(medicineMapper::toDto), "Medicines retrieved successfully");
     }
 
     private MedicineAdditionRequestEntity getMedicineRequestEntity(MedicineAdditionRequestDto medicineAdditionRequestDto, UserEntity assignedAdmin, UserEntity user) {
@@ -67,13 +69,5 @@ public class MedicineServiceImpl implements MedicineService {
         medicineAdditionRequestEntity.setCreatedBy(user);
 
         return medicineAdditionRequestEntity;
-    }
-
-    private MedicineResponseDto toDto(MedicineEntity medicineEntity) {
-        return MedicineResponseDto.builder()
-                .id(medicineEntity.getId())
-                .name(medicineEntity.getName())
-                .description(medicineEntity.getDescription())
-                .build();
     }
 }

@@ -4,10 +4,12 @@ import static az.medicine_tracker.utils.common.UuidUtils.parse;
 
 import az.medicine_tracker.handler.exception.IllegalRequestException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
+import az.medicine_tracker.mapper.MedicineMapper;
 import az.medicine_tracker.mapper.TaskMapper;
 import az.medicine_tracker.mapper.UserMapper;
 import az.medicine_tracker.model.dto.request.TaskRejectRequestDto;
 import az.medicine_tracker.model.dto.response.MedicineAdditionRequestResponseDto;
+import az.medicine_tracker.model.dto.response.MedicineResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.model.entity.MedicineEntity;
@@ -41,6 +43,7 @@ public class AdminServiceImpl implements AdminService {
     private final MedicineRepository medicineRepository;
     private final NotificationSender notificationSender;
     private final TaskMapper taskMapper;
+    private final MedicineMapper medicineMapper;
 
     @Override
     @Transactional
@@ -117,6 +120,26 @@ public class AdminServiceImpl implements AdminService {
        Page<UserEntity> users =  userRepository.findAllByUserRole(userRole, pageable);
 
        return SuccessResponse.of(users.map(userMapper::toDto), "Users retrieved successfully");
+    }
+
+    @Override
+    @Transactional
+    public SuccessResponse<Page<MedicineResponseDto>> getMedicines(Pageable pageable) {
+        Page<MedicineEntity> medicines = medicineRepository.findAll(pageable);
+
+        return SuccessResponse.of(medicines.map(medicineMapper::toDto), "Medicines retrieved successfully");
+
+    }
+
+    @Override
+    @Transactional
+    public SuccessResponse<Void> deleteMedicine(String medicineId) {
+        MedicineEntity medicine = medicineRepository.findById(parse(medicineId)).orElseThrow(
+                () -> new ResourceNotFoundException("Medicine not found")
+        );
+        medicineRepository.delete(medicine);
+
+        return SuccessResponse.of("The medicine has been deleted successfully");
     }
 
     private MedicineAdditionRequestEntity getMedicineAdditionRequestEntity(String email, String taskId){
