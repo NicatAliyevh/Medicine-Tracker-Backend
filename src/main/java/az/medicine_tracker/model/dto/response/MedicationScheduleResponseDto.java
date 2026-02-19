@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.UUID;
 
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MedicationScheduleResponseDto {
     UUID id;
     LocalDate startDate;
