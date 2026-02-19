@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import java.time.LocalDate;
 
-
 @Data
 @RequiredArgsConstructor
 public class UserProfileUpdateRequestDto {
@@ -20,4 +19,6 @@ public class UserProfileUpdateRequestDto {
     String phone;
     @Past(message = "Date of birth must be a past date")
     LocalDate dateOfBirth;
+    @Size(max = 50, message = "Time Zone must be up to 50 characters")
+    String timeZone;
 }

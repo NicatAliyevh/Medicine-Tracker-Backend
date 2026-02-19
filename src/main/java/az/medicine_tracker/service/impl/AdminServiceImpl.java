@@ -20,7 +20,7 @@ import az.medicine_tracker.repository.MedicineRepository;
 import az.medicine_tracker.repository.TaskRepository;
 import az.medicine_tracker.repository.UserRepository;
 import az.medicine_tracker.service.AdminService;
-import az.medicine_tracker.utils.common.notification.NotificationSender;
+import az.medicine_tracker.utils.notification.NotificationSender;
 import az.medicine_tracker.utils.common.RepositoryUtils;
 import az.medicine_tracker.utils.enums.NotificationType;
 import az.medicine_tracker.utils.enums.RequestStatus;

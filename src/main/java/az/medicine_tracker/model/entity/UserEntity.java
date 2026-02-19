@@ -59,6 +59,8 @@ public class UserEntity {
     String phone;
     @Column(name = "date_of_birth")
     LocalDate dateOfBirth;
+    @Column(name = "time_zone")
+    String timeZone;
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
     List<MedicationScheduleEntity> medicationScheduleEntities;
 }

@@ -1,4 +1,4 @@
-package az.medicine_tracker.utils.common.notification;
+package az.medicine_tracker.utils.notification;
 
 import az.medicine_tracker.model.entity.UserEntity;
 import az.medicine_tracker.utils.common.RepositoryUtils;
@@ -25,14 +25,16 @@ public class MedicationNotification extends QuartzJobBean {
         JobDataMap data = context.getMergedJobDataMap();
         String patientId = data.getString("patientId");
         String medicineName = data.getString("medicineName");
+        String dosage = data.getString("dosage");
         UserEntity user = repositoryUtils.getUserById(patientId);
 
         Map<String, Object> notification_data = Map.of(
-                "userName","test",
-                "medicineName","test"
+                "userName",user.getName(),
+                "medicineName",medicineName,
+                "dosage",dosage
         );
 
-        notificationSender.send(user.getEmail(), NotificationType.MEDICINE_REJECTED, notification_data);
+        notificationSender.send(user.getEmail(), NotificationType.MEDICINE_TIME, notification_data);
         log.debug("Notifying patient {} to take {} now!", patientId, medicineName);
     }
 }

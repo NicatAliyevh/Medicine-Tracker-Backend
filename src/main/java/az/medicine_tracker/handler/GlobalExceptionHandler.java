@@ -4,6 +4,7 @@ import az.medicine_tracker.handler.exception.IllegalRequestException;
 import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
+import az.medicine_tracker.handler.exception.TimeZoneNotSetException;
 import az.medicine_tracker.model.dto.shared.ErrorResponse;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,7 +52,7 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.FORBIDDEN, request);
     }
 
-    @ExceptionHandler({InvalidUuidFormatException.class, IllegalArgumentException.class, IllegalRequestException.class})
+    @ExceptionHandler({InvalidUuidFormatException.class, IllegalArgumentException.class, IllegalRequestException.class, TimeZoneNotSetException.class})
     public ResponseEntity<ErrorResponse> handleInvalidUuidFormatException(InvalidUuidFormatException ex, HttpServletRequest request) {
         log.debug("Invalid request: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);

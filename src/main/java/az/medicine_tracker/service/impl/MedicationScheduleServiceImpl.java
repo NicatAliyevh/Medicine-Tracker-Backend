@@ -3,6 +3,7 @@ package az.medicine_tracker.service.impl;
 import static az.medicine_tracker.utils.common.UuidUtils.parse;
 
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
+import az.medicine_tracker.handler.exception.TimeZoneNotSetException;
 import az.medicine_tracker.model.dto.request.MedicationScheduleRequestDto;
 import az.medicine_tracker.model.dto.response.MedicationScheduleResponseDto;
 import az.medicine_tracker.model.dto.response.MedicineResponseDto;
@@ -16,7 +17,7 @@ import az.medicine_tracker.repository.MedicationScheduleRepository;
 import az.medicine_tracker.repository.MedicineRepository;
 import az.medicine_tracker.service.MedicationScheduleService;
 import az.medicine_tracker.utils.common.RepositoryUtils;
-import az.medicine_tracker.utils.common.notification.ScheduleManager;
+import az.medicine_tracker.utils.notification.ScheduleManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.quartz.SchedulerException;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 @Service
@@ -50,6 +52,10 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
         MedicineEntity medicineEntity = medicineRepository.findById(medicationScheduleRequestDto.getMedicineId()).orElseThrow(
                 () -> new IllegalArgumentException("Medicine not found")
         );
+
+        if(!Objects.nonNull(user.getTimeZone())){
+            throw new TimeZoneNotSetException("TimeZone has not been set yet!");
+        }
 
         if(!medicationScheduleRequestDto.getStartDate().isBefore(medicationScheduleRequestDto.getEndDate())){
             throw new IllegalArgumentException("Start date must be after end date");
