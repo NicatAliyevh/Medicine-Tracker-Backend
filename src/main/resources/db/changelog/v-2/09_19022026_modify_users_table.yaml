@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 09_19022026_modify_users_table
+      author: Nijat Alizada
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: time_zone
+                  type: varchar(50)
+                  defaultValue: 'UTC'

@@ -16,7 +16,7 @@ import az.medicine_tracker.model.entity.VerificationTokenEntity;
 import az.medicine_tracker.repository.UserRepository;
 import az.medicine_tracker.repository.VerificationTokenRepository;
 import az.medicine_tracker.service.AuthService;
-import az.medicine_tracker.utils.common.notification.NotificationSender;
+import az.medicine_tracker.utils.notification.NotificationSender;
 import az.medicine_tracker.utils.enums.NotificationType;
 import az.medicine_tracker.utils.security.JwtService;
 import jakarta.transaction.Transactional;

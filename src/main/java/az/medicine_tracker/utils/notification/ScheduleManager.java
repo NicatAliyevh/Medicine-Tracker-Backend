@@ -1,4 +1,4 @@
-package az.medicine_tracker.utils.common.notification;
+package az.medicine_tracker.utils.notification;
 
 import az.medicine_tracker.model.entity.MedicationScheduleEntity;
 import az.medicine_tracker.model.entity.MedicationTimeEntity;
@@ -22,10 +22,12 @@ import java.util.TimeZone;
 public class ScheduleManager {
 
     private final Scheduler scheduler;
-    private static final ZoneId BAKU_ZONE = ZoneId.of("Asia/Baku");
-    private static final TimeZone BAKU_TIMEZONE = TimeZone.getTimeZone(BAKU_ZONE);
 
     public void createSchedule(MedicationScheduleEntity entity) throws SchedulerException {
+
+        ZoneId USER_ZONE = ZoneId.of(entity.getPatient().getTimeZone());
+        TimeZone USER_TIMEZONE = TimeZone.getTimeZone(USER_ZONE);
+
         for (MedicationTimeEntity timeSlot : entity.getMedicationTimeEntities()) {
 
             String identityId = timeSlot.getId().toString();
@@ -43,9 +45,9 @@ public class ScheduleManager {
                     .build();
 
             Date startDate = Date.from(entity.getStartDate()
-                    .atStartOfDay(BAKU_ZONE).toInstant());
+                    .atStartOfDay(USER_ZONE).toInstant());
             Date endDate = Date.from(entity.getEndDate()
-                    .atTime(LocalTime.MAX).atZone(BAKU_ZONE).toInstant());
+                    .atTime(LocalTime.MAX).atZone(USER_ZONE).toInstant());
 
             Trigger trigger = TriggerBuilder.newTrigger()
                     .withIdentity(identityId, "medication-triggers")
@@ -54,7 +56,7 @@ public class ScheduleManager {
                     .withSchedule(CronScheduleBuilder.dailyAtHourAndMinute(
                                     timeSlot.getTime().getHour(),
                                     timeSlot.getTime().getMinute())
-                            .inTimeZone(BAKU_TIMEZONE) // Forces Baku time logic
+                            .inTimeZone(USER_TIMEZONE)
                             .withMisfireHandlingInstructionFireAndProceed())
                     .build();
 
