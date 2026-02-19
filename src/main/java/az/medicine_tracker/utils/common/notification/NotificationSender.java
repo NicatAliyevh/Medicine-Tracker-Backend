@@ -1,4 +1,4 @@
-package az.medicine_tracker.utils.common;
+package az.medicine_tracker.utils.common.notification;
 
 import az.medicine_tracker.model.event.NotificationEvent;
 import az.medicine_tracker.utils.enums.NotificationType;

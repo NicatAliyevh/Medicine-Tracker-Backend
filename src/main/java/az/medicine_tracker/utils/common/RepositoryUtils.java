@@ -1,5 +1,7 @@
 package az.medicine_tracker.utils.common;
 
+import static az.medicine_tracker.utils.common.UuidUtils.parse;
+
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.model.entity.UserEntity;
 import az.medicine_tracker.repository.UserRepository;
@@ -20,6 +22,12 @@ public class RepositoryUtils {
 
     public UserEntity getUserByEmailAndUserRole(String email, UserRole role) {
         return userRepository.findByEmailAndUserRole(email, role).orElseThrow(
+                () -> new ResourceNotFoundException("User not found")
+        );
+    }
+
+    public UserEntity getUserById(String id){
+        return userRepository.findById(parse(id)).orElseThrow(
                 () -> new ResourceNotFoundException("User not found")
         );
     }

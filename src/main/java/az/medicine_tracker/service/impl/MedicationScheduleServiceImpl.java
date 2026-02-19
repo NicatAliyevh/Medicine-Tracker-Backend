@@ -16,8 +16,10 @@ import az.medicine_tracker.repository.MedicationScheduleRepository;
 import az.medicine_tracker.repository.MedicineRepository;
 import az.medicine_tracker.service.MedicationScheduleService;
 import az.medicine_tracker.utils.common.RepositoryUtils;
+import az.medicine_tracker.utils.common.notification.ScheduleManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.quartz.SchedulerException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
     private final RepositoryUtils repositoryUtils;
     private final MedicineRepository medicineRepository;
     private final MedicationScheduleRepository medicationScheduleRepository;
+    private final ScheduleManager scheduleManager;
 
     @Override
     @Transactional
@@ -65,6 +68,12 @@ public class MedicationScheduleServiceImpl implements MedicationScheduleService 
 
         medicationScheduleEntity.setMedicationTimeEntities(medicationTimeEntities);
         medicationScheduleRepository.save(medicationScheduleEntity);
+
+        try {
+            scheduleManager.createSchedule(medicationScheduleEntity);
+        } catch (SchedulerException e) {
+            throw new RuntimeException("Failed to schedule notifications", e);
+        }
 
         return SuccessResponse.of("Medication schedule created successfully");
     }
