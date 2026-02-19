@@ -63,4 +63,6 @@ public class UserEntity {
     String timeZone;
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
     List<MedicationScheduleEntity> medicationScheduleEntities;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<NotificationEntity> notificationEntities;
 }
