@@ -11,9 +11,11 @@ import lombok.experimental.FieldDefaults;
 public enum NotificationType {
     VERIFICATION_CODE("verification-email", "Your Medicine-Tracker Application Verification Code"),
     ACCOUNT_VERIFIED("account-verified-email", "Your Medicine-Tracker Application Verified Successfully"),
+    PASSWORD_RESET_LINK("password-reset-email", "Your Medicine-Tracker Password Reset Link"),
     MEDICINE_APPROVED("medicine-addition-request-approved-email", "Your Medicine Addition Request Approved"),
     MEDICINE_REJECTED("medicine-addition-request-rejected-email", "Your Medicine Addition Request Rejected"),
-    MEDICINE_TIME("medicine-time-email.html", "Your Medicine Time");
+    MEDICINE_TIME("medicine-time-email.html", "Your Medicine Time"),
+    PASSWORD_CHANGED("change-password-email", "Medicine-Tracker Password Update");
 
     private final String template;
     private final String subject;
