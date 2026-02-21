@@ -24,12 +24,19 @@ public class EmailServiceImpl implements EmailService {
     private final TemplateEngine templateEngine;
     @Value("${spring.mail.username}")
     private String fromEmail;
+    @Value("${application.frontend.base-url}")
+    private String frontendBaseUrl;
 
     @Override
     public void sendNotification(NotificationEvent notificationEvent) {
         try {
 
             Map<String, Object> variables = new HashMap<>(notificationEvent.params());
+            variables.put("frontendBaseUrl", frontendBaseUrl);
+
+            if (variables.containsKey("token")) {
+                variables.put("resetUrl", frontendBaseUrl + "/reset-password?token=" + variables.get("token"));
+            }
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");

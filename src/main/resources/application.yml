@@ -28,6 +28,8 @@ spring:
             instanceId: AUTO
 
 application:
+  frontend:
+    base-url: https://medicine-tracker.dev
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
