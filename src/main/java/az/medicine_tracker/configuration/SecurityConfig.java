@@ -4,6 +4,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import java.util.Arrays;
 import java.util.List;
+
+import az.medicine_tracker.utils.common.RepositoryUtils;
 import az.medicine_tracker.utils.security.JwtAuthFilter;
 import az.medicine_tracker.utils.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +35,7 @@ public class SecurityConfig {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
-//    private final UserRepository userRepository;
+    private final RepositoryUtils repositoryUtils;
 
     private static final String[] SWAGGER_WHITELIST = {
             "/swagger-ui/**",
@@ -71,7 +73,7 @@ public class SecurityConfig {
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService),
+                .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService, repositoryUtils),
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

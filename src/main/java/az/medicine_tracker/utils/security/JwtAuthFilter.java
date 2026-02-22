@@ -1,13 +1,18 @@
 package az.medicine_tracker.utils.security;
 
+import az.medicine_tracker.model.entity.UserEntity;
+import az.medicine_tracker.utils.common.RepositoryUtils;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,13 +22,14 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+@Slf4j
 @RequiredArgsConstructor
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
-    // private final UserRepository userRepository;
+    private final RepositoryUtils repositoryUtils;
 
     @Override
     protected void doFilterInternal(
@@ -51,16 +57,26 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (Objects.nonNull(userEmail) && Objects.isNull(SecurityContextHolder.getContext().getAuthentication())) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
             if (jwtService.isTokenValid(jwt, userDetails)) {
-//                UUID id = parse(userUuid);//               UserEntity userEntity = userRepository.findById(id).orElse(null);
-//                if (Objects.nonNull(userEntity) && Objects.nonNull(userEntity.getPasswordChangedAt())) {
-//                    Date tokenIssuedAt = jwtService.extractIssuedAt(jwt);
-//                    var lastPasswordChangeAtTruncated = userEntity.getPasswordChangedAt().truncatedTo(ChronoUnit.SECONDS);
-//
-//                    if (Objects.nonNull(tokenIssuedAt) && tokenIssuedAt.toInstant().isBefore(lastPasswordChangeAtTruncated)) {
-//                        filterChain.doFilter(request, response);
-//                        return;
-//                    }
-//                }
+                UserEntity userEntity = repositoryUtils.getUserByEmail(userEmail);
+                Date tokenIssuedAt = jwtService.extractIssuedAt(jwt);
+                if (Objects.nonNull(userEntity) && Objects.nonNull(userEntity.getPasswordChangedAt())) {
+                    var lastPasswordChangeAtTruncated = userEntity.getPasswordChangedAt().truncatedTo(ChronoUnit.SECONDS);
+                    if (Objects.nonNull(tokenIssuedAt) && tokenIssuedAt.toInstant().isBefore(lastPasswordChangeAtTruncated)) {
+                        log.warn("Attempt to use an old JWT after password change for user: {}", userEmail);
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                }
+
+                if(Objects.nonNull(userEntity) && Objects.nonNull(userEntity.getEmailChangedAt())) {
+                    var lastEmailChangeAtTruncated = userEntity.getEmailChangedAt().truncatedTo(ChronoUnit.SECONDS);
+                    if(Objects.nonNull(tokenIssuedAt) && tokenIssuedAt.toInstant().isBefore(lastEmailChangeAtTruncated)) {
+                        log.warn("Attempt to use an old JWT after email change for user {}", userEmail);
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                }
+
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,
                         null,
