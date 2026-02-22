@@ -59,6 +59,10 @@ public class UserEntity {
     String phone;
     @Column(name = "date_of_birth")
     LocalDate dateOfBirth;
+    @Column(name = "password_changed_at")
+    Instant passwordChangedAt;
+    @Column(name = "email_changed_at")
+    Instant emailChangedAt;
     @Column(name = "time_zone")
     String timeZone;
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
