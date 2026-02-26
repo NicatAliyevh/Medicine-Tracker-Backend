@@ -7,8 +7,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -63,10 +66,17 @@ public class UserEntity {
     Instant passwordChangedAt;
     @Column(name = "email_changed_at")
     Instant emailChangedAt;
+    @Column(name = "role_changed_at")
+    Instant roleChangedAt;
     @Column(name = "time_zone")
     String timeZone;
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
     List<MedicationScheduleEntity> medicationScheduleEntities;
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     List<NotificationEntity> notificationEntities;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "caregiver_id")
+    UserEntity caregiver;
+    @OneToMany(mappedBy = "caregiver")
+    List<UserEntity> patients;
 }

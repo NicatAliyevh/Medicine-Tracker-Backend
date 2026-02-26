@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 14_26022026_update_users_table
+      author: Sona Naghdaliyeva
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: caregiver_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: role_changed_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: users
+            baseColumnNames: caregiver_id
+            constraintName: fk_user_caregiver
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: SET NULL
+
+        - createIndex:
+            tableName: users
+            indexName: idx_user_caregiver
+            columns:
+              - column:
+                  name: caregiver_id

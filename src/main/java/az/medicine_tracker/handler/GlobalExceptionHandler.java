@@ -4,6 +4,7 @@ import az.medicine_tracker.handler.exception.EmailAlreadyExistsException;
 import az.medicine_tracker.handler.exception.IllegalRequestException;
 import az.medicine_tracker.handler.exception.InvalidCredentialsException;
 import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
+import az.medicine_tracker.handler.exception.JwtInvalidException;
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
 import az.medicine_tracker.handler.exception.TimeZoneNotSetException;
 import az.medicine_tracker.model.dto.shared.ErrorResponse;
@@ -53,7 +54,8 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.FORBIDDEN, request);
     }
 
-    @ExceptionHandler({InvalidUuidFormatException.class, IllegalArgumentException.class, IllegalRequestException.class, TimeZoneNotSetException.class, EmailAlreadyExistsException.class})
+    @ExceptionHandler({InvalidUuidFormatException.class, IllegalArgumentException.class, IllegalRequestException.class,
+            TimeZoneNotSetException.class, EmailAlreadyExistsException.class, JwtInvalidException.class})
     public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex, HttpServletRequest request) {
         log.debug("Invalid request: {}", ex.getMessage());
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);

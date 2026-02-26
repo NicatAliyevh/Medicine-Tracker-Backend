@@ -12,6 +12,7 @@ import az.medicine_tracker.model.dto.request.UserEmailUpdateRequestDto;
 import az.medicine_tracker.model.dto.request.UserEmailVerificationRequestDto;
 import az.medicine_tracker.model.dto.request.UserPasswordUpdateRequestDto;
 import az.medicine_tracker.model.dto.request.UserProfileUpdateRequestDto;
+import az.medicine_tracker.model.dto.response.AuthenticationResponseDto;
 import az.medicine_tracker.model.dto.response.UserEmailUpdateResponseDto;
 import az.medicine_tracker.model.dto.response.UserPasswordUpdateResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
@@ -23,6 +24,7 @@ import az.medicine_tracker.repository.UserRepository;
 import az.medicine_tracker.service.UserService;
 import az.medicine_tracker.utils.common.RepositoryUtils;
 import az.medicine_tracker.utils.enums.NotificationType;
+import az.medicine_tracker.utils.enums.UserRole;
 import az.medicine_tracker.utils.notification.NotificationSender;
 import az.medicine_tracker.utils.security.JwtService;
 import jakarta.transaction.Transactional;
@@ -44,6 +46,7 @@ public class UserServiceImpl implements UserService {
     private final JwtService jwtService;
     private final NotificationSender notificationSender;
     private final EmailUpdateTokenRepository emailUpdateTokenRepository;
+    private final AuthServiceImpl authServiceImpl;
 
     @Override
     @Transactional
@@ -68,8 +71,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public SuccessResponse<UserPasswordUpdateResponseDto> updateMyPassword(String userEmail, UserPasswordUpdateRequestDto userPasswordUpdateRequestDto) {
-        UserEntity userEntity = repositoryUtils.getUserByEmail(userEmail);
+    public SuccessResponse<UserPasswordUpdateResponseDto> updateMyPassword(String email, UserPasswordUpdateRequestDto userPasswordUpdateRequestDto) {
+        UserEntity userEntity = repositoryUtils.getUserByEmail(email);
 
         if (!passwordEncoder.matches(userPasswordUpdateRequestDto.getOldPassword(), userEntity.getPassword())) {
             throw new InvalidCredentialsException("Invalid credentials.");
@@ -97,15 +100,15 @@ public class UserServiceImpl implements UserService {
 
         Map<String, Object> data = Map.of("userName", userEntity.getName());
 
-        notificationSender.send(userEmail, NotificationType.PASSWORD_CHANGED, data);
+        notificationSender.send(email, NotificationType.PASSWORD_CHANGED, data);
 
         return SuccessResponse.of(userPasswordUpdateResponseDto, "Password has been updated successfully.");
     }
 
     @Override
     @Transactional
-    public SuccessResponse<Void> changeMyEmail(String userEmail, UserEmailUpdateRequestDto userEmailUpdateRequestDto) {
-        UserEntity userEntity = repositoryUtils.getUserByEmail(userEmail);
+    public SuccessResponse<Void> changeMyEmail(String email, UserEmailUpdateRequestDto userEmailUpdateRequestDto) {
+        UserEntity userEntity = repositoryUtils.getUserByEmail(email);
         if (userRepository.existsByEmail(userEmailUpdateRequestDto.getEmail())) {
             throw new EmailAlreadyExistsException("Email already exists");
         }
@@ -131,8 +134,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public SuccessResponse<UserEmailUpdateResponseDto> verifyMyEmail(String userEmail, UserEmailVerificationRequestDto userEmailVerificationRequestDto) {
-        UserEntity userEntity = repositoryUtils.getUserByEmail(userEmail);
+    public SuccessResponse<UserEmailUpdateResponseDto> verifyMyEmail(String email, UserEmailVerificationRequestDto userEmailVerificationRequestDto) {
+        UserEntity userEntity = repositoryUtils.getUserByEmail(email);
         EmailUpdateTokenEntity emailUpdateTokenEntity = emailUpdateTokenRepository.findByEmail(userEmailVerificationRequestDto.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("No pending verification found. It may have expired or been verified already"));
 
@@ -163,6 +166,26 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         return SuccessResponse.of(userEmailUpdateResponseDto,"Email has been updated successfully");
+    }
+
+    @Override
+    @Transactional
+    public SuccessResponse<AuthenticationResponseDto> becomeCaregiver(String email) {
+        UserEntity userEntity = repositoryUtils.getUserByEmail(email);
+
+        if(userEntity.getUserRole() == UserRole.CAREGIVER){
+            throw new IllegalRequestException("Illegal request");
+        }
+
+        userEntity.setUserRole(UserRole.CAREGIVER);
+        userEntity.setRoleChangedAt(Instant.now());
+        userRepository.save(userEntity);
+
+        Map<String, Object> data = Map.of("userName", userEntity.getName());
+
+        notificationSender.send(email, NotificationType.BECOME_CAREGIVER, data);
+
+        return SuccessResponse.of(authServiceImpl.generateAuthResponse(userEntity), "Patient has been become caregiver successfully");
     }
 }
 
