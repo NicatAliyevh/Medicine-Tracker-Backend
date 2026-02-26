@@ -230,7 +230,7 @@ public class AuthServiceImpl implements AuthService {
         );
     }
 
-    private AuthenticationResponseDto generateAuthResponse(UserEntity user) {
+    public AuthenticationResponseDto generateAuthResponse(UserEntity user) {
         var userDetails = withUsername(user.getEmail())
                 .password(user.getPassword())
                 .authorities(user.getUserRole().name())

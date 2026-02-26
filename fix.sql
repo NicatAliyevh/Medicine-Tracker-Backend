@@ -18,3 +18,5 @@ DROP TABLE IF EXISTS "qrtz_triggers" CASCADE;
 DROP TABLE IF EXISTS "tasks" CASCADE;
 DROP TABLE IF EXISTS "users" CASCADE;
 DROP TABLE IF EXISTS "verification_tokens" CASCADE;
+DROP TABLE IF EXISTS "email_update_tokens" CASCADE;
+DROP TABLE IF EXISTS "password_reset_tokens" CASCADE;

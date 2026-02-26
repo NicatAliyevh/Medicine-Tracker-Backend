@@ -68,10 +68,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     }
                 }
 
-                if(Objects.nonNull(userEntity) && Objects.nonNull(userEntity.getEmailChangedAt())) {
-                    var lastEmailChangeAtTruncated = userEntity.getEmailChangedAt().truncatedTo(ChronoUnit.SECONDS);
-                    if(Objects.nonNull(tokenIssuedAt) && tokenIssuedAt.toInstant().isBefore(lastEmailChangeAtTruncated)) {
-                        log.warn("Attempt to use an old JWT after email change for user {}", userEmail);
+                if(Objects.nonNull(userEntity) && Objects.nonNull(userEntity.getRoleChangedAt())) {
+                    var lastRoleChangeAtTruncated = userEntity.getRoleChangedAt().truncatedTo(ChronoUnit.SECONDS);
+                    if(Objects.nonNull(tokenIssuedAt) && tokenIssuedAt.toInstant().isBefore(lastRoleChangeAtTruncated)) {
+                        log.warn("Attempt to use an old JWT after role change for user: {}", userEmail);
                         filterChain.doFilter(request, response);
                         return;
                     }

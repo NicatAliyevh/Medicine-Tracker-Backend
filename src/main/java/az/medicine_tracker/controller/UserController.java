@@ -4,6 +4,7 @@ import az.medicine_tracker.model.dto.request.UserEmailUpdateRequestDto;
 import az.medicine_tracker.model.dto.request.UserEmailVerificationRequestDto;
 import az.medicine_tracker.model.dto.request.UserPasswordUpdateRequestDto;
 import az.medicine_tracker.model.dto.request.UserProfileUpdateRequestDto;
+import az.medicine_tracker.model.dto.response.AuthenticationResponseDto;
 import az.medicine_tracker.model.dto.response.UserEmailUpdateResponseDto;
 import az.medicine_tracker.model.dto.response.UserPasswordUpdateResponseDto;
 import az.medicine_tracker.model.dto.response.UserResponseDto;
@@ -13,6 +14,7 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,6 +25,7 @@ import java.security.Principal;
 
 @RestController
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyAuthority('PATIENT','CAREGIVER')")
 @RequestMapping("/api/v1/users")
 public class UserController {
 
@@ -54,5 +57,11 @@ public class UserController {
     @PostMapping("/email/verify")
     public ResponseEntity<SuccessResponse<UserEmailUpdateResponseDto>> verifyMyEmail(Principal principal, @Valid @RequestBody UserEmailVerificationRequestDto userEmailVerificationRequestDto) {
         return ResponseEntity.ok(userService.verifyMyEmail(principal.getName(), userEmailVerificationRequestDto));
+    }
+
+    @PreAuthorize("hasAuthority('PATIENT')")
+    @PostMapping("/role/caregiver")
+    public ResponseEntity<SuccessResponse<AuthenticationResponseDto>> becomePatient(Principal principal){
+        return ResponseEntity.ok(userService.becomeCaregiver(principal.getName()));
     }
 }
