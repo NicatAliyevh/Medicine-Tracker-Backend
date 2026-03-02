@@ -15,4 +15,5 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     List<UserEntity> findAllByUserRole(UserRole userRole);
     Optional<UserEntity> findByEmailAndUserRole(String email, UserRole userRole);
     Boolean existsByEmail(String email);
+    Page<UserEntity> findAllByCaregiver(UserEntity caregiver, Pageable pageable);
 }
