@@ -61,7 +61,7 @@ public class UserController {
 
     @PreAuthorize("hasAuthority('PATIENT')")
     @PostMapping("/role/caregiver")
-    public ResponseEntity<SuccessResponse<AuthenticationResponseDto>> becomePatient(Principal principal){
+    public ResponseEntity<SuccessResponse<AuthenticationResponseDto>> becomeCaregiver(Principal principal){
         return ResponseEntity.ok(userService.becomeCaregiver(principal.getName()));
     }
 }
