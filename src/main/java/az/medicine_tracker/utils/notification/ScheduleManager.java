@@ -42,6 +42,7 @@ public class ScheduleManager {
                     .usingJobData("patientId", entity.getPatient().getId().toString())
                     .usingJobData("medicineName", entity.getMedicine().getName())
                     .usingJobData("dosage", entity.getDosage().toString())
+                    .usingJobData("medicationTimeId", timeSlot.getId().toString())
                     .build();
 
             Date startDate = Date.from(entity.getStartDate()
