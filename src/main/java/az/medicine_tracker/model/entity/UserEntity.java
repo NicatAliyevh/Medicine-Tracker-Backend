@@ -79,4 +79,6 @@ public class UserEntity {
     UserEntity caregiver;
     @OneToMany(mappedBy = "caregiver")
     List<UserEntity> patients;
+    @OneToMany(mappedBy = "patient")
+    List<IntakeStatusEntity> intakeStatusEntities;
 }
