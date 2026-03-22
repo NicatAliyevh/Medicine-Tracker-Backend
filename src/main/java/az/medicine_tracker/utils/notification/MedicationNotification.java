@@ -39,7 +39,8 @@ public class MedicationNotification extends QuartzJobBean {
         IntakeStatusEntity intakeStatusEntity = new IntakeStatusEntity();
         intakeStatusEntity.setMedicationTime(medicationTimeEntity);
         intakeStatusEntity.setScheduledDate(LocalDate.now());
-        intakeStatusEntity.setTaken(false);
+        intakeStatusEntity.setTaken(Boolean.FALSE);
+        intakeStatusEntity.setPatient(user);
         intakeStatusRepository.save(intakeStatusEntity);
 
 
