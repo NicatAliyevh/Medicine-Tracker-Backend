@@ -37,4 +37,7 @@ public class IntakeStatusEntity {
     LocalDate scheduledDate;
     @Column(name = "is_taken", nullable = false)
     boolean isTaken;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    UserEntity patient;
 }
