@@ -1,12 +1,6 @@
 package az.medicine_tracker.handler;
 
-import az.medicine_tracker.handler.exception.EmailAlreadyExistsException;
-import az.medicine_tracker.handler.exception.IllegalRequestException;
-import az.medicine_tracker.handler.exception.InvalidCredentialsException;
-import az.medicine_tracker.handler.exception.InvalidUuidFormatException;
-import az.medicine_tracker.handler.exception.JwtInvalidException;
-import az.medicine_tracker.handler.exception.ResourceNotFoundException;
-import az.medicine_tracker.handler.exception.TimeZoneNotSetException;
+import az.medicine_tracker.handler.exception.*;
 import az.medicine_tracker.model.dto.shared.ErrorResponse;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,6 +60,12 @@ public class GlobalExceptionHandler {
         log.debug("Invalid date time format: {}", ex.getMessage());
         String message = "Invalid date time format, please try again.";
         return buildErrorResponse(new RuntimeException(message, ex), HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(ForbiddenActionException.class)
+    public ResponseEntity<ErrorResponse> handleForbiddenActionException(ForbiddenActionException ex, HttpServletRequest request) {
+        log.debug("Forbidden action: {}", ex.getMessage());
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN, request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

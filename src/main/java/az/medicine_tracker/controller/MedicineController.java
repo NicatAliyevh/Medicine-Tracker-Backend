@@ -23,7 +23,7 @@ public class MedicineController {
 
     private final MedicineService medicineService;
 
-    @PostMapping("/add")
+    @PostMapping
     public ResponseEntity<SuccessResponse<Void>> addMedicine(Principal principal, @Valid @RequestBody MedicineAdditionRequestDto medicineAdditionRequestDto) {
         return ResponseEntity.ok(medicineService.addMedicine(principal.getName(), medicineAdditionRequestDto));
     }
