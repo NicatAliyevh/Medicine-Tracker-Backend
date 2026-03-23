@@ -1,6 +1,7 @@
 package az.medicine_tracker.service.impl;
 
 import az.medicine_tracker.handler.exception.ResourceNotFoundException;
+import az.medicine_tracker.mapper.IntakeStatusMapper;
 import az.medicine_tracker.model.dto.response.IntakeStatusResponseDto;
 import az.medicine_tracker.model.dto.shared.SuccessResponse;
 import az.medicine_tracker.model.entity.IntakeStatusEntity;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class IntakeStatusServiceImpl implements IntakeStatusService {
 
     private final IntakeStatusRepository intakeStatusRepository;
+    private final IntakeStatusMapper intakeStatusMapper;
 
     @Override
     @Transactional
@@ -34,17 +36,6 @@ public class IntakeStatusServiceImpl implements IntakeStatusService {
     @Transactional
     public SuccessResponse<Page<IntakeStatusResponseDto>> getMyIntakeHistory(String email, Pageable pageable) {
         Page<IntakeStatusEntity> intakeStatusEntities = intakeStatusRepository.findAllByPatientEmail(email, pageable);
-        return SuccessResponse.of(intakeStatusEntities.map(this::toDto), "Intake status history retrieved successfully!");
-    }
-
-    private IntakeStatusResponseDto toDto(IntakeStatusEntity intakeStatusEntity) {
-        return IntakeStatusResponseDto.builder()
-                .id(intakeStatusEntity.getId())
-                .name(intakeStatusEntity.getPatient().getName())
-                .email(intakeStatusEntity.getPatient().getEmail())
-                .isTaken(intakeStatusEntity.isTaken())
-                .scheduledDate(intakeStatusEntity.getScheduledDate())
-                .scheduledTime(intakeStatusEntity.getMedicationTime().getTime())
-                .build();
+        return SuccessResponse.of(intakeStatusEntities.map(intakeStatusMapper::toDto), "Intake status history retrieved successfully!");
     }
 }
