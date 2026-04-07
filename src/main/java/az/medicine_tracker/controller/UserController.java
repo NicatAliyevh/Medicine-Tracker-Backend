@@ -25,7 +25,6 @@ import java.security.Principal;
 
 @RestController
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyAuthority('PATIENT','CAREGIVER')")
 @RequestMapping("/api/v1/users")
 public class UserController {
 
